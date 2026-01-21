@@ -1,0 +1,165 @@
+openapi: 3.0.0
+info:
+  title: RBAC Backend API
+  description: OAuth 2.0 Resource Server with Keycloak RBAC
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Enter your Keycloak JWT access token.
+        
+        To get a token:
+        1. Use Keycloak's token endpoint
+        2. Or use the provided test scripts
+        
+        Example:
+        ```
+        curl -X POST http://localhost:8080/realms/rbac-lab/protocol/openid-connect/token \
+          -d "client_id=backend-client" \
+          -d "client_secret=YOUR_SECRET" \
+          -d "grant_type=client_credentials"
+        ```
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  timestamp:
+                    type: string
+
+  /public:
+    get:
+      summary: Public endpoint
+      description: No authentication required
+      tags:
+        - Public
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  timestamp:
+                    type: string
+
+  /user:
+    get:
+      summary: User endpoint
+      description: Requires valid JWT authentication
+      tags:
+        - Protected
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+                  timestamp:
+                    type: string
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /admin:
+    get:
+      summary: Admin endpoint
+      description: Requires valid JWT authentication with 'admin' role
+      tags:
+        - Protected
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  admin:
+                    $ref: '#/components/schemas/User'
+                  timestamp:
+                    type: string
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden - Admin role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+tags:
+  - name: System
+    description: System endpoints
+  - name: Public
+    description: Public endpoints (no auth)
+  - name: Protected
+    description: Protected endpoints (auth required)

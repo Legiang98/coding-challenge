@@ -1,4 +1,4 @@
-// TrungQuanDev: https://youtube.com/@trungquandev
+// giangledev: 
 module.exports = {
   env: { es2020: true, node: true },
   extends: [

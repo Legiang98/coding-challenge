@@ -1,4 +1,4 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 import { StatusCodes } from 'http-status-codes'
 import jwt from 'jsonwebtoken'
 import { secret } from '~/constants/secret'

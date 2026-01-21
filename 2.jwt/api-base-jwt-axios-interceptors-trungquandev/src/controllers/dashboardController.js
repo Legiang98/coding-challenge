@@ -1,9 +1,9 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 import { StatusCodes } from 'http-status-codes'
 
 const access = async (req, res) => {
   try {
-    const user = { email: 'trungquandev.official@gmail.com' }
+    const user = { email: 'giangledev.official@gmail.com' }
 
     res.status(StatusCodes.OK).json(user)
   } catch (error) {

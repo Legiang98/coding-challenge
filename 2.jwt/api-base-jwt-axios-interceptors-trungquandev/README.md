@@ -1,6 +1,6 @@
 ### Bộ code chuẩn để học về: "Cơ chế xác thực AccessToken và RefreshToken tự động". Sử dụng JWT - Jsonwebtoken và Axios Interceptors chuẩn thực tế.
 
-- Playlist hướng dẫn chi tiết từ A-Z: [Tất tần tật về xử lý Authentication với JWT, cơ chế Refresh token tự động chuẩn thực tế khi token hết hạn, sử dụng Axios Interceptors | TrungQuanDev](https://www.youtube.com/playlist?list=PLP6tw4Zpj-RJwtNw9564QKFf93hWiDnR_)
+- Playlist hướng dẫn chi tiết từ A-Z: [Tất tần tật về xử lý Authentication với JWT, cơ chế Refresh token tự động chuẩn thực tế khi token hết hạn, sử dụng Axios Interceptors | giangledev](https://www.youtube.com/playlist?list=PLP6tw4Zpj-RJwtNw9564QKFf93hWiDnR_)
 
 - Link Download Full Source Code hoàn chỉnh của cả bộ này và ủng hộ mình (Vui lòng đọc phần mô tả ở bất kỳ video nào trong Playlist trên để hiểu tại sao có 2 link bên dưới)
 
@@ -23,13 +23,13 @@
 
 ### About Me - Thông tin về mình:
 
-Author: **[TrungQuanDev - Một Lập Trình Viên](https://www.youtube.com/@trungquandev)** & **[CodeTQ - ASMR Programming](https://www.youtube.com/@code-tq)**
+Author: **[giangle - dev](https://www.youtube.com/@giangledev)** & **[CodeTQ - ASMR Programming](https://www.youtube.com/@code-tq)**
 
-Blog: https://trungquandev.com/
+Blog: https://giangledev.com/
 
-CV: https://cv.trungquandev.com/
+CV: https://cv.giangledev.com/
 
-YouTube 01 (TrungQuanDev - Một Lập Trình Viên): https://www.youtube.com/@trungquandev
+YouTube 01 (giangle - dev): https://www.youtube.com/@giangledev
 
 YouTube 02 (CodeTQ): https://www.youtube.com/@code-tq
 

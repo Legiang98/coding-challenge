@@ -1,4 +1,4 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 import express from 'express'
 import { StatusCodes } from 'http-status-codes'
 import { userRoute } from '~/routes/v1/userRoute'

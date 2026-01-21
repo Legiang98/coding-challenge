@@ -1,2 +1,2 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 export const API_ROOT = 'http://localhost:8017'

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+api-rbac/node_modules/
+
+# Environment
+# .env
+.env.local
+api-rbac/.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# Tokens
+.token
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+docker-compose.override.yml

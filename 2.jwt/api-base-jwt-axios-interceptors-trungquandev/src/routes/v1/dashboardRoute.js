@@ -1,4 +1,4 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 import express from 'express'
 import { dashboardController } from '~/controllers/dashboardController'
 import { authMiddleware } from '~/middlewares/authMiddleware'

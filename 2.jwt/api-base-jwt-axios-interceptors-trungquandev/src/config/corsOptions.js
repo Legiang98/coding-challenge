@@ -1,4 +1,4 @@
-// Author: TrungQuanDev: https://youtube.com/@trungquandev
+// Author: giangledev: 
 
 /**
  * Để demo và tập trung vào đúng nội dung chính nên phần Cors này mình không config gì nhiều.
