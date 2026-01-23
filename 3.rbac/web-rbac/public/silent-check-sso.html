@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Silent SSO Check</title>
+</head>
+<body>
+    <!--
+        Silent Check SSO Frame
+
+        This page is loaded in a hidden iframe by Keycloak to check SSO status
+        without causing a full page redirect. This provides a better UX by
+        avoiding unnecessary page reloads.
+    -->
+    <script>
+        parent.postMessage(location.href, location.origin)
+    </script>
+</body>
+</html>

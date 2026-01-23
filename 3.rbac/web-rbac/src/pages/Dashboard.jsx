@@ -1,150 +1,83 @@
-// Author: giangledev: 
-import { useEffect, useState } from 'react'
-import Alert from '@mui/material/Alert'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import Typography from '@mui/material/Typography'
-import CircularProgress from '@mui/material/CircularProgress'
-import Divider from '@mui/material/Divider'
-import Card from '@mui/material/Card'
-import CardContent from '@mui/material/CardContent'
-import Chip from '@mui/material/Chip'
-import authorizedAxiosInstance from '~/utils/authorizedAxios'
-import { toast } from 'react-toastify'
-import { API_ROOT } from '~/utils/constants'
-import { useNavigate } from 'react-router-dom'
+import { Box, Button, Typography, Container, Alert, Grid } from '@mui/material'
+import PersonIcon from '@mui/icons-material/Person'
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
+import LogoutIcon from '@mui/icons-material/Logout'
+import { logout, getUserInfo } from '~/services/authService'
+import { getUserData, getAdminData } from '~/services/apiService'
+import { useApi } from '~/hooks/useApi'
+import UserInfoCard from '~/components/ui/UserInfoCard'
+import EndpointTestCard from '~/components/ui/EndpointTestCard'
 
 function Dashboard() {
-  const [user, setUser] = useState(null)
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const res = await authorizedAxiosInstance.get(`${API_ROOT}/v1/dashboards/access`)
-      const dataFromLocalStorage = localStorage.getItem('userInfo')
-      console.log('Data from local storage:', JSON.parse(dataFromLocalStorage))
-      setUser(res.data)
-    }
-    fetchData()
-  }, [])
-
-  const handleLogout = async () => {
-    // Local storage handle
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('refreshToken')
-    localStorage.removeItem('userInfo')
-
-    //Cookies handle
-    await authorizedAxiosInstance.delete(`${API_ROOT}/v1/users/logout`)
-
-    toast.success('Logout successfully!')
-    navigate('/login')
-  }
-
-  if (!user) {
-    return (
-      <Box sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 2,
-        width: '100vw',
-        height: '100vh'
-      }}>
-        <CircularProgress />
-        <Typography>Loading dashboard user...</Typography>
-      </Box>
-    )
-  }
-
-  // Determine chip color based on role
-  const getRoleColor = (role) => {
-    switch (role) {
-      case 'admin':
-        return 'error'
-      case 'moderator':
-        return 'warning'
-      case 'client':
-        return 'success'
-      default:
-        return 'default'
-    }
-  }
+  const userInfo = getUserInfo()
+  const userEndpoint = useApi(getUserData)
+  const adminEndpoint = useApi(getAdminData)
 
   return (
-    <Box sx={{
-      maxWidth: '1120px',
-      marginTop: '1em',
-      display: 'flex',
-      justifyContent: 'center',
-      flexDirection: 'column',
-      padding: '0 1em'
-    }}>
-      <Alert severity="info" sx={{ '.MuiAlert-message': { overflow: 'hidden' } }}>
-        Đây là trang Dashboard sau khi user:&nbsp;
-        <Typography variant="span" sx={{ fontWeight: 'bold', '&:hover': { color: '#fdba26' } }}>{user?.email}</Typography>
-        &nbsp; đăng nhập thành công thì mới cho truy cập vào.
-      </Alert>
-
-      <Divider sx={{ my: 2 }} />
-
-      {/* User Information Card */}
-      <Card sx={{ mb: 2 }}>
-        <CardContent>
-          <Typography variant="h5" component="div" gutterBottom>
-            User Information
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 4 }}>
+      <Container maxWidth="lg">
+        <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Typography variant="h4" component="h1">
+            RBAC Dashboard
           </Typography>
-          <Box sx={{ mt: 2 }}>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>Email:</strong> {user?.email}
+          <Button variant="outlined" color="error" startIcon={<LogoutIcon />} onClick={logout}>
+            Logout
+          </Button>
+        </Box>
+
+        <UserInfoCard userInfo={userInfo} />
+
+        <Typography variant="h5" sx={{ mb: 3 }}>
+          Test Backend Endpoints
+        </Typography>
+
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={6}>
+            <EndpointTestCard
+              title="/user Endpoint"
+              description="This endpoint requires authentication. Any authenticated user should be able to access it."
+              icon={PersonIcon}
+              iconColor="primary.main"
+              buttonText="Test /user Endpoint"
+              buttonColor="primary"
+              onTest={userEndpoint.execute}
+              loading={userEndpoint.loading}
+              result={userEndpoint.result}
+            />
+          </Grid>
+
+          <Grid item xs={12} md={6}>
+            <EndpointTestCard
+              title="/admin Endpoint"
+              description="This endpoint requires the admin role. Users without this role will receive a 403 Forbidden error."
+              icon={AdminPanelSettingsIcon}
+              iconColor="error.main"
+              buttonText="Test /admin Endpoint"
+              buttonColor="error"
+              onTest={adminEndpoint.execute}
+              loading={adminEndpoint.loading}
+              result={adminEndpoint.result}
+            />
+          </Grid>
+        </Grid>
+
+        <Box sx={{ mt: 4 }}>
+          <Alert severity="info">
+            <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }}>
+              About RBAC Testing
             </Typography>
-            <Typography variant="body1" sx={{ mb: 1 }}>
-              <strong>User ID:</strong> {user?.id}
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              • <strong>200 OK:</strong> Request successful - You have the required permissions
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <strong>Role:</strong>
-              <Chip
-                label={user?.role?.toUpperCase() || 'N/A'}
-                color={getRoleColor(user?.role)}
-                size="small"
-              />
-            </Box>
-          </Box>
-        </CardContent>
-      </Card>
-
-      {/* Permissions Card */}
-      <Card sx={{ mb: 2 }}>
-        <CardContent>
-          <Typography variant="h5" component="div" gutterBottom>
-            Permissions & Access
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-            Based on your role: <strong>{user?.role}</strong>, you have the following permissions:
-          </Typography>
-          <Box sx={{ mt: 2 }}>
-            {user?.role === 'admin' && (
-              <Alert severity="success">
-                ✅ Full system access - Admin privileges
-              </Alert>
-            )}
-            {user?.role === 'moderator' && (
-              <Alert severity="warning">
-                ✅ Moderate content access - Moderator privileges
-              </Alert>
-            )}
-            {user?.role === 'client' && (
-              <Alert severity="info">
-                ✅ Standard user access - Client privileges
-              </Alert>
-            )}
-          </Box>
-        </CardContent>
-      </Card>
-
-      <Button variant="contained" color="primary" size="large" onClick={handleLogout} sx={{ mt: 2 }}>
-        Logout
-      </Button>
+            <Typography variant="body2">
+              • <strong>401 Unauthorized:</strong> Invalid or expired token - Authentication failed
+            </Typography>
+            <Typography variant="body2">
+              • <strong>403 Forbidden:</strong> Insufficient permissions - You lack the required role
+            </Typography>
+          </Alert>
+        </Box>
+      </Container>
     </Box>
   )
 }

@@ -14,7 +14,6 @@ export async function verifyAccessToken(token) {
     // Verify token signature using JWKS and validate standard claims
     const { payload } = await jwtVerify(token, JWKS, {
       issuer: config.jwt.issuer,
-      audience: config.jwt.audience,
       clockTolerance: 10 // Allow 10 seconds clock skew
     });
 

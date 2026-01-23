@@ -6,6 +6,7 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
+
     ports:
       - '${DB_PORT}:5432'
     volumes:
@@ -29,7 +30,7 @@ services:
       - KC_DB_URL_HOST=postgres_db
       - KC_DB_URL_DATABASE=${DB_NAME}
       - KC_DB_URL_PORT=5432
-      - KC_DB=postgres
+      - KC_DB=${DB_NAME}
       - KC_DB_USERNAME=${DB_USER}
       - KC_DB_PASSWORD=${DB_PASS}
       - KEYCLOAK_ADMIN=admin # default admin username

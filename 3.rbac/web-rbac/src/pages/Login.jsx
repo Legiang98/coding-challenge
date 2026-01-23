@@ -1,113 +1,86 @@
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import { Card as MuiCard } from '@mui/material'
-import CardActions from '@mui/material/CardActions'
-import TextField from '@mui/material/TextField'
-import Zoom from '@mui/material/Zoom'
-import Alert from '@mui/material/Alert'
-import { useForm } from 'react-hook-form'
-import Typography from '@mui/material/Typography'
-import trungquandevIcon from '../assets/trungquandev-logo.png'
-import authorizedAxiosInstance from '~/utils/authorizedAxios'
-import { API_ROOT } from '~/utils/constants'
-import { useNavigate } from 'react-router-dom'
+import { Box, Button, Card, CardContent, Typography, Container } from '@mui/material'
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import { login } from '~/services/authService'
 
 function Login() {
-  const { register, handleSubmit, formState: { errors } } = useForm()
-  const navigate = useNavigate()  // ✅ Call hook at top level
-
-  const submitLogIn = async (data) => {
-    const res = await authorizedAxiosInstance.post(`${API_ROOT}/v1/users/login`, data)
-
-    const userInfo = {
-      id: res.data.id,
-      email: res.data.EMAIL,  // ✅ Note: Your backend returns EMAIL (uppercase)
-      role: res.data.role     // ✅ Save user role to localStorage
-    }
-
-    localStorage.setItem('accessToken', res.data.accessToken)
-    localStorage.setItem('refreshToken', res.data.refreshToken)
-    localStorage.setItem('userInfo', JSON.stringify(userInfo))
-
-    navigate('/dashboard')  // ✅ Correct spelling and usage
-  }
   return (
-    <Box sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      minHeight: '100vh',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-      background: 'url("src/assets/trungquandev-bg-img.jpeg")',
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      boxShadow: 'inset 0 0 0 2000px rgba(0, 0, 0, 0.4)'
-    }}>
-      <form onSubmit={handleSubmit(submitLogIn)}>
-        <Zoom in={true} style={{ transitionDelay: '200ms' }}>
-          <MuiCard sx={{ minWidth: 380, maxWidth: 380, marginTop: '6em', p: '0.5em 0', borderRadius: 2 }}>
-            <Box sx={{ width: '70px', bgcolor: 'white', margin: '0 auto' }}>
-              <img src={trungquandevIcon} alt='trungquandev' width='100%' />
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'center', color: theme => theme.palette.grey[500] }}>
-              <Box>
-                <Typography>Hint: giangledev.official@gmail.com</Typography>
-                <Typography>Pass: giangledev@123</Typography>
-              </Box>
-            </Box>
-            <Box sx={{ padding: '0 1em 1em 1em' }}>
-              <Box sx={{ marginTop: '1.2em' }}>
-                <TextField
-                  autoFocus
-                  fullWidth
-                  label="Enter Email..."
-                  type="text"
-                  variant="outlined"
-                  error={!!errors.email}
-                  {...register('email', {
-                    required: 'This field is required.'
-                  })}
-                />
-                {errors.email &&
-                  <Alert severity="error" sx={{ mt: '0.7em', '.MuiAlert-message': { overflow: 'hidden' } }}>
-                    {errors.email.message}
-                  </Alert>
-                }
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: 'background.default'
+      }}
+    >
+      <Container maxWidth="sm">
+        <Card elevation={3} sx={{ p: 4, textAlign: 'center' }}>
+          <CardContent>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+              <Box
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  borderRadius: '50%',
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <LockOutlinedIcon sx={{ fontSize: 40 }} />
               </Box>
 
-              <Box sx={{ marginTop: '1em' }}>
-                <TextField
-                  fullWidth
-                  label="Enter Password..."
-                  type="password"
-                  variant="outlined"
-                  error={!!errors.password}
-                  {...register('password', {
-                    required: 'This field is required.'
-                  })}
-                />
-                {errors.password &&
-                  <Alert severity="error" sx={{ mt: '0.7em', '.MuiAlert-message': { overflow: 'hidden' } }}>
-                    {errors.password.message}
-                  </Alert>
-                }
+              <Typography variant="h4" component="h1" gutterBottom>
+                RBAC Demo
+              </Typography>
+
+              <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
+                This application demonstrates Role-Based Access Control (RBAC) using Keycloak
+                authentication.
+              </Typography>
+
+              <Box sx={{ bgcolor: 'info.lighter', p: 2, borderRadius: 1, width: '100%' }}>
+                <Typography variant="body2" sx={{ mb: 1 }}>
+                  <strong>Authentication Method:</strong>
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  OAuth 2.0 / OIDC Authorization Code Flow with PKCE
+                </Typography>
               </Box>
-            </Box>
-            <CardActions sx={{ padding: '0.5em 1em 1em 1em' }}>
+
               <Button
-                type="submit"
                 variant="contained"
                 color="primary"
                 size="large"
                 fullWidth
+                onClick={login}
+                sx={{ py: 1.5, fontSize: '1.1rem', textTransform: 'none' }}
               >
-                Login
+                Login with Keycloak
               </Button>
-            </CardActions>
-          </MuiCard>
-        </Zoom>
-      </form>
+
+              <Box sx={{ mt: 2 }}>
+                <Typography variant="caption" color="text.secondary">
+                  You will be redirected to Keycloak for authentication
+                </Typography>
+              </Box>
+            </Box>
+          </CardContent>
+        </Card>
+
+        <Box sx={{ mt: 4, textAlign: 'center' }}>
+          <Typography variant="body2" color="text.secondary">
+            After successful login, you will be able to:
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            • Call <code>/user</code> endpoint (requires authentication)
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            • Call <code>/admin</code> endpoint (requires admin role)
+          </Typography>
+        </Box>
+      </Container>
     </Box>
   )
 }
