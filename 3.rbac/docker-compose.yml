@@ -6,45 +6,45 @@ services:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASS}
       POSTGRES_DB: ${DB_NAME}
+
     ports:
       - '${DB_PORT}:5432'
     volumes:
       - postgres_db:/var/lib/postgresql/data
+  # keycloak:
+  #   env_file: .env
+  #   depends_on:
+  #     - postgres_db
+  #   build:
+  #     context: ./keycloak
+  #     dockerfile: Dockerfile
+  #     target: runner
+  #   environment:
+  #     # - KEYCLOAK_FRONTEND_URL=
+  #     # - KC_HOSTNAME= # a custom hostname for admin console. Defaults to localhost
+  #     # - KC_DB_URL= # no need if you use KC_DB_URL_HOST, KC_DB_URL_DATABASE, KC_DB_URL_PORT
+  #     # - KC_HOSTNAME_STRICT=false
+  #     # - KC_PROXY_ADDRESS_FORWARDING=true
 
-  keycloak:
-    env_file: .env
-    depends_on:
-      - postgres_db
-    build:
-      context: ./keycloak
-      dockerfile: Dockerfile
-      target: runner
-    environment:
-      # - KEYCLOAK_FRONTEND_URL=
-      # - KC_HOSTNAME= # a custom hostname for admin console. Defaults to localhost
-      # - KC_DB_URL= # no need if you use KC_DB_URL_HOST, KC_DB_URL_DATABASE, KC_DB_URL_PORT
-      # - KC_HOSTNAME_STRICT=false
-      # - KC_PROXY_ADDRESS_FORWARDING=true
+  #     - KC_DB_URL_HOST=postgres_db
+  #     - KC_DB_URL_DATABASE=${DB_NAME}
+  #     - KC_DB_URL_PORT=5432
+  #     - KC_DB=${DB_NAME}
+  #     - KC_DB_USERNAME=${DB_USER}
+  #     - KC_DB_PASSWORD=${DB_PASS}
+  #     - KEYCLOAK_ADMIN=admin # default admin username
+  #     - KEYCLOAK_ADMIN_PASSWORD=admin # default admin password
+  #     - KC_DB_SCHEMA=${KC_DB_SCHEMA} # default schema name
+  #     - KC_HOSTNAME_URL=http://localhost:8080 # allow FE outside of container to access keycloak https://stackoverflow.com/questions/70697745/keycloak-token-verification-fails-when-the-backend-is-running-in-a-docker-contai/70708121#70708121
 
-      - KC_DB_URL_HOST=postgres_db
-      - KC_DB_URL_DATABASE=${DB_NAME}
-      - KC_DB_URL_PORT=5432
-      - KC_DB=postgres
-      - KC_DB_USERNAME=${DB_USER}
-      - KC_DB_PASSWORD=${DB_PASS}
-      - KEYCLOAK_ADMIN=admin # default admin username
-      - KEYCLOAK_ADMIN_PASSWORD=admin # default admin password
-      - KC_DB_SCHEMA=${KC_DB_SCHEMA} # default schema name
-      - KC_HOSTNAME_URL=http://localhost:8080 # allow FE outside of container to access keycloak https://stackoverflow.com/questions/70697745/keycloak-token-verification-fails-when-the-backend-is-running-in-a-docker-contai/70708121#70708121
-
-      - KC_HEALTH_ENABLED=true
-      - KC_METRICS_ENABLED=true
-      - KC_PROXY=edge
-    volumes:
-      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
-    command: start-dev --import-realm
-    ports:
-      - '8080:8080'
+  #     - KC_HEALTH_ENABLED=true
+  #     - KC_METRICS_ENABLED=true
+  #     - KC_PROXY=edge
+  #   volumes:
+  #     - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json
+  #   command: start-dev --import-realm
+  #   ports:
+  #     - '8080:8080'
 
 networks:
   default:

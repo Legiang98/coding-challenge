@@ -1,45 +1,32 @@
-// Author: giangledev: 
 import { Routes, Route, Navigate } from 'react-router-dom'
-import Login from '~/pages/Login'
 import Dashboard from '~/pages/Dashboard'
-import Register from '~/pages/Register'
-import { Outlet } from 'react-router-dom'
-
-const ProtectedRoute = () => {
-  const accessToken = localStorage.getItem('accessToken')
-  if (!accessToken) {
-    return <Navigate to="/login" replace={true} />
-  }
-  return < Outlet />
-}
-
-const PublicRoute = () => {
-  const accessToken = localStorage.getItem('accessToken')
-  console.log('accessToken', accessToken)
-  if (accessToken) {
-    return <Navigate to="/dashboard" replace={true} />
-  }
-  return < Outlet />
-}
+import Login from '~/pages/Login'
+import { useAuth } from '~/hooks/useAuth'
+import LoadingScreen from '~/components/ui/LoadingScreen'
 
 function App() {
+  const { initialized, authenticated } = useAuth()
+
+  if (!initialized) {
+    return <LoadingScreen message="Loading Application..." />
+  }
+
   return (
     <Routes>
-      <Route path='/' element={
-        <Navigate to="/login" replace={true} />
-      } />
-
-      <Route element={<ProtectedRoute />}>
-        <Route path='/dashboard' element={<Dashboard />} />
-      </Route>
-
-      <Route element={<PublicRoute />}>
-        <Route path='/login' element={<Login />} />
-        <Route path='/register' element={<Register />} />
-      </Route>
-
+      <Route
+        path="/"
+        element={authenticated ? <Navigate to="/dashboard" replace /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/login"
+        element={authenticated ? <Navigate to="/dashboard" replace /> : <Login />}
+      />
+      <Route
+        path="/dashboard"
+        element={authenticated ? <Dashboard /> : <Navigate to="/login" replace />}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
-
   )
 }
 

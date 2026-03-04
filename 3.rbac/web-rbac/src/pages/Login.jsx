@@ -1,113 +1,116 @@
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import { Card as MuiCard } from '@mui/material'
-import CardActions from '@mui/material/CardActions'
-import TextField from '@mui/material/TextField'
-import Zoom from '@mui/material/Zoom'
-import Alert from '@mui/material/Alert'
-import { useForm } from 'react-hook-form'
-import Typography from '@mui/material/Typography'
-import trungquandevIcon from '../assets/trungquandev-logo.png'
-import authorizedAxiosInstance from '~/utils/authorizedAxios'
-import { API_ROOT } from '~/utils/constants'
+import { useState } from 'react'
+import { Box, Button, Card, CardContent, Typography, Container, TextField, Alert } from '@mui/material'
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import { login } from '~/services/authService'
 import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 
 function Login() {
-  const { register, handleSubmit, formState: { errors } } = useForm()
-  const navigate = useNavigate()  // ✅ Call hook at top level
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
-  const submitLogIn = async (data) => {
-    const res = await authorizedAxiosInstance.post(`${API_ROOT}/v1/users/login`, data)
-
-    const userInfo = {
-      id: res.data.id,
-      email: res.data.EMAIL,  // ✅ Note: Your backend returns EMAIL (uppercase)
-      role: res.data.role     // ✅ Save user role to localStorage
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      const user = await login(username, password)
+      if (user) {
+        toast.success('Login successful!')
+        navigate('/dashboard')
+      }
+    } catch (error) {
+      toast.error(error.message || 'Login failed')
+    } finally {
+      setLoading(false)
     }
-
-    localStorage.setItem('accessToken', res.data.accessToken)
-    localStorage.setItem('refreshToken', res.data.refreshToken)
-    localStorage.setItem('userInfo', JSON.stringify(userInfo))
-
-    navigate('/dashboard')  // ✅ Correct spelling and usage
   }
+
   return (
-    <Box sx={{
-      display: 'flex',
-      flexDirection: 'column',
-      minHeight: '100vh',
-      alignItems: 'center',
-      justifyContent: 'flex-start',
-      background: 'url("src/assets/trungquandev-bg-img.jpeg")',
-      backgroundRepeat: 'no-repeat',
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      boxShadow: 'inset 0 0 0 2000px rgba(0, 0, 0, 0.4)'
-    }}>
-      <form onSubmit={handleSubmit(submitLogIn)}>
-        <Zoom in={true} style={{ transitionDelay: '200ms' }}>
-          <MuiCard sx={{ minWidth: 380, maxWidth: 380, marginTop: '6em', p: '0.5em 0', borderRadius: 2 }}>
-            <Box sx={{ width: '70px', bgcolor: 'white', margin: '0 auto' }}>
-              <img src={trungquandevIcon} alt='trungquandev' width='100%' />
-            </Box>
-            <Box sx={{ display: 'flex', justifyContent: 'center', color: theme => theme.palette.grey[500] }}>
-              <Box>
-                <Typography>Hint: giangledev.official@gmail.com</Typography>
-                <Typography>Pass: giangledev@123</Typography>
-              </Box>
-            </Box>
-            <Box sx={{ padding: '0 1em 1em 1em' }}>
-              <Box sx={{ marginTop: '1.2em' }}>
-                <TextField
-                  autoFocus
-                  fullWidth
-                  label="Enter Email..."
-                  type="text"
-                  variant="outlined"
-                  error={!!errors.email}
-                  {...register('email', {
-                    required: 'This field is required.'
-                  })}
-                />
-                {errors.email &&
-                  <Alert severity="error" sx={{ mt: '0.7em', '.MuiAlert-message': { overflow: 'hidden' } }}>
-                    {errors.email.message}
-                  </Alert>
-                }
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: 'background.default'
+      }}
+    >
+      <Container maxWidth="sm">
+        <Card elevation={3} sx={{ p: 4, textAlign: 'center' }}>
+          <CardContent>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+              <Box
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  borderRadius: '50%',
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <LockOutlinedIcon sx={{ fontSize: 40 }} />
               </Box>
 
-              <Box sx={{ marginTop: '1em' }}>
+              <Typography variant="h4" component="h1" gutterBottom>
+                RBAC Demo
+              </Typography>
+
+              <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
+                Login to test the RBAC functionality.
+              </Typography>
+
+              <Box component="form" onSubmit={handleLogin} sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <TextField
                   fullWidth
-                  label="Enter Password..."
+                  label="Username"
+                  variant="outlined"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="admin or user"
+                  required
+                />
+                <TextField
+                  fullWidth
+                  label="Password"
                   type="password"
                   variant="outlined"
-                  error={!!errors.password}
-                  {...register('password', {
-                    required: 'This field is required.'
-                  })}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="admin123 or user123"
+                  required
                 />
-                {errors.password &&
-                  <Alert severity="error" sx={{ mt: '0.7em', '.MuiAlert-message': { overflow: 'hidden' } }}>
-                    {errors.password.message}
-                  </Alert>
-                }
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  type="submit"
+                  disabled={loading}
+                  fullWidth
+                  sx={{ py: 1.5, mt: 1, fontSize: '1.1rem', textTransform: 'none' }}
+                >
+                  {loading ? 'Logging in...' : 'Login'}
+                </Button>
+              </Box>
+
+              <Box sx={{ bgcolor: 'info.lighter', p: 2, borderRadius: 1, width: '100%', textAlign: 'left' }}>
+                <Typography variant="body2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                  Demo Credentials:
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  • Admin: <code>admin / admin123</code>
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  • User: <code>user / user123</code>
+                </Typography>
               </Box>
             </Box>
-            <CardActions sx={{ padding: '0.5em 1em 1em 1em' }}>
-              <Button
-                type="submit"
-                variant="contained"
-                color="primary"
-                size="large"
-                fullWidth
-              >
-                Login
-              </Button>
-            </CardActions>
-          </MuiCard>
-        </Zoom>
-      </form>
+          </CardContent>
+        </Card>
+      </Container>
     </Box>
   )
 }
