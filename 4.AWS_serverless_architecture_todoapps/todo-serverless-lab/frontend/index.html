@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Serverless Todo App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>My Todos</h1>
+            <div id="auth-controls">
+                <button id="signIn" class="hidden">Login</button>
+                <button id="signOut" class="hidden">Logout</button>
+            </div>
+        </header>
+
+        <main id="app-content" class="hidden">
+            <form id="todo-form">
+                <input type="text" id="todo-input" placeholder="What needs to be done?" required>
+                <button type="submit">Add Task</button>
+            </form>
+
+            <div id="loading-spinner" class="spinner hidden"></div>
+
+            <ul id="todo-list">
+                <!-- Todos will be injected here -->
+            </ul>
+        </main>
+
+        <div id="unauthorized-message">
+            <p>Please login to manage your tasks.</p>
+        </div>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "oidc-client-ts": "https://esm.sh/oidc-client-ts@3.0.1"
+        }
+      }
+    </script>
+    <script src="config.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+
+</html>

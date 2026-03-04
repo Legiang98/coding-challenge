@@ -1,0 +1,15 @@
+{
+    "name": "todo-serverless-backend",
+    "version": "1.0.0",
+    "description": "Minimal serverless todo api",
+    "main": "src/handler.js",
+    "type": "module",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "dependencies": {
+        "@aws-sdk/client-dynamodb": "^3.500.0",
+        "@aws-sdk/util-dynamodb": "^3.500.0",
+        "uuid": "^9.0.1"
+    }
+}
