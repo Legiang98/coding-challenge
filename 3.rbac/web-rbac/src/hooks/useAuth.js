@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { initKeycloak, isAuthenticated, getUserInfo } from '~/services/authService'
+import { initAuth, getUserInfo, isAuthenticated } from '~/services/authService'
 
 export function useAuth() {
   const [initialized, setInitialized] = useState(false)
@@ -9,13 +9,14 @@ export function useAuth() {
   useEffect(() => {
     const init = async () => {
       try {
-        const isAuth = await initKeycloak()
+        const isAuth = await initAuth() 
         setAuthenticated(isAuth)
+        
         if (isAuth) {
-          setUserInfo(getUserInfo())
+           setUserInfo(getUserInfo())
         }
       } catch (error) {
-        console.error('Failed to initialize Keycloak:', error)
+        console.error('Failed to initialize Auth:', error)
       } finally {
         setInitialized(true)
       }

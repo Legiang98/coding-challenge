@@ -21,6 +21,7 @@ function Dashboard() {
             RBAC Dashboard
           </Typography>
           <Button variant="outlined" color="error" startIcon={<LogoutIcon />} onClick={logout}>
+            {/* TODO: Implement logout in authService.js */}
             Logout
           </Button>
         </Box>

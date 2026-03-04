@@ -8,7 +8,7 @@ function App() {
   const { initialized, authenticated } = useAuth()
 
   if (!initialized) {
-    return <LoadingScreen message="Initializing authentication..." />
+    return <LoadingScreen message="Loading Application..." />
   }
 
   return (

@@ -1,8 +1,32 @@
-import { Box, Button, Card, CardContent, Typography, Container } from '@mui/material'
+import { useState } from 'react'
+import { Box, Button, Card, CardContent, Typography, Container, TextField, Alert } from '@mui/material'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import { login } from '~/services/authService'
+import { useNavigate } from 'react-router-dom'
+import { toast } from 'react-toastify'
 
 function Login() {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+
+  const handleLogin = async (e) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      const user = await login(username, password)
+      if (user) {
+        toast.success('Login successful!')
+        navigate('/dashboard')
+      }
+    } catch (error) {
+      toast.error(error.message || 'Login failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <Box
       sx={{
@@ -36,50 +60,56 @@ function Login() {
               </Typography>
 
               <Typography variant="body1" color="text.secondary" sx={{ mb: 2 }}>
-                This application demonstrates Role-Based Access Control (RBAC) using Keycloak
-                authentication.
+                Login to test the RBAC functionality.
               </Typography>
 
-              <Box sx={{ bgcolor: 'info.lighter', p: 2, borderRadius: 1, width: '100%' }}>
-                <Typography variant="body2" sx={{ mb: 1 }}>
-                  <strong>Authentication Method:</strong>
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  OAuth 2.0 / OIDC Authorization Code Flow with PKCE
-                </Typography>
+              <Box component="form" onSubmit={handleLogin} sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <TextField
+                  fullWidth
+                  label="Username"
+                  variant="outlined"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="admin or user"
+                  required
+                />
+                <TextField
+                  fullWidth
+                  label="Password"
+                  type="password"
+                  variant="outlined"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="admin123 or user123"
+                  required
+                />
+                <Button
+                  variant="contained"
+                  color="primary"
+                  size="large"
+                  type="submit"
+                  disabled={loading}
+                  fullWidth
+                  sx={{ py: 1.5, mt: 1, fontSize: '1.1rem', textTransform: 'none' }}
+                >
+                  {loading ? 'Logging in...' : 'Login'}
+                </Button>
               </Box>
 
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                fullWidth
-                onClick={login}
-                sx={{ py: 1.5, fontSize: '1.1rem', textTransform: 'none' }}
-              >
-                Login with Keycloak
-              </Button>
-
-              <Box sx={{ mt: 2 }}>
-                <Typography variant="caption" color="text.secondary">
-                  You will be redirected to Keycloak for authentication
+              <Box sx={{ bgcolor: 'info.lighter', p: 2, borderRadius: 1, width: '100%', textAlign: 'left' }}>
+                <Typography variant="body2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                  Demo Credentials:
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  • Admin: <code>admin / admin123</code>
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  • User: <code>user / user123</code>
                 </Typography>
               </Box>
             </Box>
           </CardContent>
         </Card>
-
-        <Box sx={{ mt: 4, textAlign: 'center' }}>
-          <Typography variant="body2" color="text.secondary">
-            After successful login, you will be able to:
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            • Call <code>/user</code> endpoint (requires authentication)
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            • Call <code>/admin</code> endpoint (requires admin role)
-          </Typography>
-        </Box>
       </Container>
     </Box>
   )

@@ -1,24 +1,16 @@
 import axios from 'axios'
-import { getToken, updateToken } from './authService'
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  withCredentials: true, // Crucial for sending cookies to the backend
   headers: {
     'Content-Type': 'application/json'
   }
 })
 
+// Request interceptor - No longer need to manually attach Bearer tokens if using cookies
 apiClient.interceptors.request.use(
-  async (config) => {
-    await updateToken(70)
-    const token = getToken()
-
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-
-    return config
-  },
+  (config) => config,
   (error) => Promise.reject(error)
 )
 
@@ -27,13 +19,8 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response) {
       const { status } = error.response
-      const errorMessages = {
-        401: 'Unauthorized - Invalid or expired token',
-        403: 'Forbidden - Insufficient permissions',
-        404: 'Not Found',
-        500: 'Internal Server Error'
-      }
-      console.error(errorMessages[status] || `Error: ${status}`)
+      // Optional: Auto-logout on 401 if you want
+      // if (status === 401) { ... }
     }
     return Promise.reject(error)
   }
@@ -56,8 +43,8 @@ const handleApiCall = async (apiCall) => {
   }
 }
 
+// These paths map to your backend routes
 export const getUserData = () => handleApiCall(() => apiClient.get('/user'))
-
 export const getAdminData = () => handleApiCall(() => apiClient.get('/admin'))
 
 export default apiClient

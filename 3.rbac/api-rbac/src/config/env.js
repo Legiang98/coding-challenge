@@ -14,7 +14,11 @@ export const config = {
   },
   jwt: {
     issuer: process.env.JWT_ISSUER || 'http://localhost:8080/realms/rbac-lab',
-    audience: process.env.JWT_AUDIENCE || 'account'
+    audience: process.env.JWT_AUDIENCE || 'account',
+    accessTokenSecretSignature: process.env.ACCESS_TOKEN_SECRET_SIGNATURE,
+    refreshTokenSecretSignature: process.env.REFRESH_TOKEN_SECRET_SIGNATURE,
+    accessTokenExpiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN,
+    refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN
   }
 };
 

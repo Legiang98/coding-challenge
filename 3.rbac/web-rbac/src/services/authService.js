@@ -1,68 +1,64 @@
-import Keycloak from 'keycloak-js'
-import { keycloakConfig, keycloakInitOptions } from '../config/keycloak'
+import axios from 'axios'
 
-const keycloak = new Keycloak(keycloakConfig)
-console.log(keycloak)
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 
-export const initKeycloak = async () => {
+// Configure axios for credentials (cookies)
+axios.defaults.withCredentials = true
+
+export const login = async (username, password) => {
   try {
-    const authenticated = await keycloak.init(keycloakInitOptions)
-
-    if (authenticated) {
-      keycloak.onTokenExpired = () => {
-        keycloak.updateToken(70)
-          .then((refreshed) => {
-            if (refreshed) {
-              console.log('Token refreshed successfully')
-            }
-          })
-          .catch(() => {
-            console.error('Failed to refresh token')
-            keycloak.login()
-          })
-      }
-    }
-
-    return authenticated
+    const response = await axios.post(`${API_URL}/user/login`, {
+      username,
+      password
+    })
+    
+    // Save user info for the UI (Role, etc.)
+    const user = response.data
+    localStorage.setItem('user', JSON.stringify(user))
+    return user
   } catch (error) {
-    console.error('Failed to initialize Keycloak:', error)
+    throw new Error(error.response?.data?.message || 'Login failed')
+  }
+}
+
+export const logout = async () => {
+  try {
+    await axios.post(`${API_URL}/user/logout`)
+    localStorage.removeItem('user')
+    window.location.href = '/login'
+  } catch (error) {
+    console.error('Logout failed:', error)
+  }
+}
+
+export const getUserInfo = () => {
+  const user = localStorage.getItem('user')
+  return user ? JSON.parse(user) : null
+}
+
+export const isAuthenticated = () => {
+  return !!localStorage.getItem('user')
+}
+
+export const initAuth = async () => {
+  // Since we use cookies, we can try to get the current profile to check if we are still authed
+  try {
+    const response = await axios.get(`${API_URL}/dashboard`)
+    const user = response.data
+    localStorage.setItem('user', JSON.stringify(user))
+    return true
+  } catch (error) {
+    localStorage.removeItem('user')
     return false
   }
 }
 
-export const login = () => {
-  keycloak.login({
-    redirectUri: window.location.origin + '/dashboard'
-  })
+const authService = {
+  login,
+  logout,
+  getUserInfo,
+  isAuthenticated,
+  initAuth
 }
 
-export const logout = () => {
-  keycloak.logout({
-    redirectUri: window.location.origin
-  })
-}
-
-export const getToken = () => keycloak.token
-
-export const getUserInfo = () => ({
-  id: keycloak.tokenParsed?.sub,
-  email: keycloak.tokenParsed?.email,
-  name: keycloak.tokenParsed?.name || keycloak.tokenParsed?.preferred_username,
-  roles: keycloak.tokenParsed?.realm_access?.roles || [],
-  resourceRoles: keycloak.tokenParsed?.resource_access?.[keycloakConfig.clientId]?.roles || []
-})
-
-export const isAuthenticated = () => keycloak.authenticated || false
-
-export const hasRole = (role) => keycloak.hasRealmRole(role) || keycloak.hasResourceRole(role)
-
-export const updateToken = async (minValidity = 70) => {
-  try {
-    return await keycloak.updateToken(minValidity)
-  } catch (error) {
-    console.error('Failed to update token:', error)
-    return false
-  }
-}
-
-export default keycloak
+export default authService
