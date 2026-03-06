@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:alpine
+    container_name: redis-lab-cache
+    ports:
+      - "6380:6379"
+    networks:
+      - redis-lab-net
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: redis-lab-db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: social_db
+    ports:
+      - "5432:5432"
+    networks:
+      - redis-lab-net
+
+networks:
+  redis-lab-net:
+    driver: bridge
